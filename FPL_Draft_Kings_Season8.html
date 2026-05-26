@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPL Draft Kings — Season 8 (25/26)</title>
+<style>
+  :root {
+    --navy: #1F3864; --gold: #FFD700; --silver: #C0C0C0; --bronze: #CD7F32;
+    --green-hi: #92D050; --green-lo: #C6EFCE; --orange: #FFEB9C; --red-lo: #FFC7CE;
+    --prize-bg: #FFF9E6; --alt: #F5F7FA; --white: #fff;
+    --text: #1a1a2e; --muted: #666;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: var(--text); }
+  header {
+    background: var(--navy); color: #fff; padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; }
+  header p  { font-size: 0.85rem; opacity: .75; margin-top: 2px; }
+  .badge { background: var(--gold); color: var(--navy); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: .85rem; }
+  .tabs { display: flex; gap: 0; background: var(--navy); padding: 0 24px; }
+  .tab-btn {
+    padding: 10px 22px; cursor: pointer; border: none; background: transparent;
+    color: rgba(255,255,255,.65); font-size: .9rem; font-weight: 600; border-bottom: 3px solid transparent;
+    transition: all .2s;
+  }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--gold); }
+  .tab-btn:hover  { color: #fff; }
+  .tab-content { display: none; padding: 24px; }
+  .tab-content.active { display: block; }
+  /* ── DASHBOARD ── */
+  .dashboard-wrap { display: flex; gap: 24px; align-items: flex-start; }
+  .main-table-wrap { flex: 1; overflow-x: auto; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  thead tr { background: var(--navy); color: #fff; }
+  thead th { padding: 10px 8px; font-size: .78rem; text-align: center; white-space: nowrap; border: 1px solid rgba(255,255,255,.15); }
+  thead th:nth-child(2), thead th:nth-child(3) { text-align: left; }
+  tbody tr { border-bottom: 1px solid #e8ecf0; transition: background .15s; }
+  tbody tr:hover { filter: brightness(.95); }
+  tbody td { padding: 8px 8px; font-size: .82rem; text-align: center; border: 1px solid #e8ecf0; }
+  tbody td:nth-child(2), tbody td:nth-child(3) { text-align: left; }
+  td.name   { font-weight: 700; }
+  td.team   { color: var(--muted); font-size: .78rem; }
+  .row-1 td { background: var(--gold) !important; }
+  .row-2 td { background: var(--silver) !important; }
+  .row-3 td { background: #e8c98a !important; }
+  .row-alt td { background: var(--alt); }
+  tr.avg-row td { background: #D9D9D9 !important; font-weight: 700; }
+  .money { font-weight: 600; }
+  .ded-pos { color: #222; }
+  .ded-neg { color: #c0392b; }
+  /* prize panel */
+  .prize-panel {
+    background: var(--prize-bg); border: 1px solid #e6d87a; border-radius: 10px;
+    padding: 18px 20px; min-width: 240px; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .prize-panel h3 { color: var(--navy); font-size: .95rem; margin-bottom: 12px; border-bottom: 2px solid var(--gold); padding-bottom: 6px; }
+  .prize-panel .section { margin-bottom: 14px; }
+  .prize-panel .section h4 { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .prize-panel .row { display: flex; justify-content: space-between; padding: 3px 0; font-size: .82rem; }
+  .prize-panel .row .label { color: var(--text); }
+  .prize-panel .row .value { font-weight: 700; }
+  .prize-panel .highlight { background: var(--navy); color: #fff; padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-size: .82rem; text-align: center; }
+  /* ── GAMEWEEKS ── */
+  .gw-wrap { overflow-x: auto; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+  .gw-table { width: 100%; border-collapse: collapse; background: #fff; }
+  .gw-table thead tr { background: var(--navy); color: #fff; }
+  .gw-table thead th { padding: 8px 4px; font-size: .72rem; text-align: center; border: 1px solid rgba(255,255,255,.15); white-space: nowrap; }
+  .gw-table thead th:nth-child(2) { text-align: left; min-width: 160px; }
+  .gw-table tbody td { padding: 5px 4px; font-size: .75rem; text-align: center; border: 1px solid #e4e8ed; }
+  .gw-table tbody td:nth-child(2) { text-align: left; font-size: .78rem; padding-left: 8px; }
+  .gw-table .total-col { font-weight: 700; background: #EEF2FF !important; }
+  .gw-hi    { background: var(--green-hi); }
+  .gw-med   { background: var(--green-lo); }
+  .gw-norm  { background: #fff; }
+  .gw-lo    { background: var(--orange); }
+  .gw-vlo   { background: var(--red-lo); }
+  /* stat rows */
+  .stat-top   td { background: var(--green-hi) !important; font-weight: 700; font-size: .75rem; }
+  .stat-cnt   td { background: #BDD7EE !important; font-size: .75rem; }
+  .stat-mgr   td { background: var(--gold) !important; font-size: .68rem; white-space: nowrap; }
+  /* medals */
+  .pos-1::after { content: ' 🥇'; }
+  .pos-2::after { content: ' 🥈'; }
+  .pos-3::after { content: ' 🥉'; }
+  /* responsive */
+  @media(max-width:900px){
+    .dashboard-wrap { flex-direction: column; }
+    .prize-panel { min-width: unset; width: 100%; }
+  }
+  @media(max-width:600px){
+    header h1 { font-size: 1rem; }
+    .tab-btn   { padding: 8px 14px; font-size: .8rem; }
+    .tab-content { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>FPL Draft Kings League</h1>
+    <p>Season 8 — FPL 25/26 &nbsp;|&nbsp; 38 Gameweeks &nbsp;|&nbsp; 26 Managers</p>
+  </div>
+  <span class="badge">FINAL STANDINGS</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button class="tab-btn" onclick="showTab('gameweeks')">📅 Gameweeks</button>
+</div>
+
+<!-- ═══════ DASHBOARD ═══════ -->
+<div id="dashboard" class="tab-content active">
+<div class="dashboard-wrap">
+<div class="main-table-wrap">
+<table id="dash-table">
+<thead><tr>
+  <th>Pos#</th><th>Name</th><th>Team</th>
+  <th>Total Score<br>(Gross)</th><th>Net Score</th><th>Deductions</th>
+  <th>Weekly<br>Winner (Single)</th><th>Weekly<br>Winners (Joint)</th>
+  <th>Payout<br>(Weekly)</th><th>Payout<br>(Position)</th><th>Total Payout</th>
+</tr></thead>
+<tbody id="dash-body"></tbody>
+</table>
+</div>
+
+<div class="prize-panel">
+  <h3>🏆 Prize Details</h3>
+  <div class="section">
+    <h4>Season Overview</h4>
+    <div class="row"><span class="label">Total Prize Pool</span><span class="value">$1,300</span></div>
+    <div class="row"><span class="label">Participants</span><span class="value">26</span></div>
+    <div class="row"><span class="label">Entry Fee</span><span class="value">$50/person</span></div>
+  </div>
+  <div class="section">
+    <h4>Position Prizes</h4>
+    <div class="row"><span class="label">🥇 1st Place</span><span class="value">$400</span></div>
+    <div class="row"><span class="label">🥈 2nd Place</span><span class="value">$250</span></div>
+    <div class="row"><span class="label">🥉 3rd Place</span><span class="value">$150</span></div>
+    <div class="row"><span class="label">🏆 Cup Winner</span><span class="value">$100</span></div>
+  </div>
+  <div class="section">
+    <h4>Weekly Prizes</h4>
+    <div class="row"><span class="label">GW1–GW36</span><span class="value">$10/week</span></div>
+    <div class="row"><span class="label">GW37–GW38</span><span class="value">$20/week</span></div>
+    <div class="row"><span class="label">Total Weekly</span><span class="value">$400</span></div>
+  </div>
+  <div class="highlight">🏆 Cup Winner: THINESH (#18)</div>
+  <div style="margin-top:14px;font-size:.78rem;color:var(--muted);">
+    <strong>Tied Net Scores (Pos 13/14):</strong><br>
+    Ctrl Alt De Gea &amp; Dream Team both 2,092 net.<br>
+    Tiebreaker: fewer deductions → Ctrl Alt De Gea ranked 13th.
+  </div>
+  <div style="margin-top:10px;font-size:.78rem;color:var(--muted);">
+    <strong>Joint Weekly Winners:</strong><br>
+    GW7: SID / VALENCE ($5 each)<br>
+    GW17: EMMELIN / YONG OOI ($5 each)
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ═══════ GAMEWEEKS ═══════ -->
+<div id="gameweeks" class="tab-content">
+<div class="gw-wrap">
+<table class="gw-table" id="gw-table">
+<thead><tr id="gw-head"></tr></thead>
+<tbody id="gw-body"></tbody>
+</table>
+</div>
+</div>
+
+<script>
+// ── data ───────────────────────────────────────────────────────────────
+const players = [
+  {pos:1, name:"THINESH", team:"#18",                   gross:2401,net:2373,ded:-28, single:2,joint:0,payW:30, payP:400,cup:100},
+  {pos:2, name:"ARSHAD",  team:"You Cunha be Serious",  gross:2353,net:2349,ded:-4,  single:2,joint:0,payW:20, payP:250,cup:0},
+  {pos:3, name:"DONDE",   team:"Copa Donde",            gross:2361,net:2309,ded:-52, single:2,joint:0,payW:20, payP:150,cup:0},
+  {pos:4, name:"EMMELIN", team:"Ayaan FC",              gross:2273,net:2253,ded:-20, single:3,joint:1,payW:35, payP:0,  cup:0},
+  {pos:5, name:"BERNARD", team:"Carlyn Own Your PiPi",  gross:2331,net:2251,ded:-80, single:5,joint:0,payW:50, payP:0,  cup:0},
+  {pos:6, name:"VALENCE", team:"Nomads",                gross:2273,net:2225,ded:-48, single:0,joint:1,payW:5,  payP:0,  cup:0},
+  {pos:7, name:"JJ",      team:"JjGunnerz",             gross:2227,net:2183,ded:-44, single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:8, name:"KHAI",    team:"LegendsXV",             gross:2201,net:2173,ded:-28, single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:9, name:"MIKE",    team:"Magic Mike Moment",     gross:2226,net:2170,ded:-56, single:4,joint:0,payW:40, payP:0,  cup:0},
+  {pos:10,name:"SID",     team:"MILOPAPI FC",           gross:2206,net:2146,ded:-60, single:2,joint:1,payW:25, payP:0,  cup:0},
+  {pos:11,name:"WENSEN",  team:"Arteta Lego Hair",      gross:2130,net:2130,ded:0,   single:1,joint:0,payW:20, payP:0,  cup:0},
+  {pos:12,name:"GUNALAN", team:"KidzNap United",        gross:2099,net:2099,ded:0,   single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:13,name:"SAMUEL",  team:"Ctrl Alt De Gea",       gross:2100,net:2092,ded:-8,  single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:14,name:"IBRAHIM", team:"Dream Team",            gross:2160,net:2092,ded:-68, single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:15,name:"ANDREW",  team:"WeekendTask",           gross:2182,net:2074,ded:-108,single:2,joint:0,payW:20, payP:0,  cup:0},
+  {pos:16,name:"RONNY",   team:"Fantasy Dreamers",      gross:2202,net:2054,ded:-148,single:1,joint:0,payW:10, payP:0,  cup:0},
+  {pos:17,name:"HERMAN",  team:"Soda Pop FC",           gross:2143,net:2039,ded:-104,single:2,joint:0,payW:20, payP:0,  cup:0},
+  {pos:18,name:"RAYMOND", team:"RayZallianZe",          gross:2068,net:2032,ded:-36, single:1,joint:0,payW:10, payP:0,  cup:0},
+  {pos:19,name:"YONG OOI",team:"Lai Do Lai Le (LDLL)",  gross:2087,net:2015,ded:-72, single:0,joint:1,payW:5,  payP:0,  cup:0},
+  {pos:20,name:"SHAMS",   team:"Grayz FC",              gross:2018,net:1994,ded:-24, single:2,joint:0,payW:20, payP:0,  cup:0},
+  {pos:21,name:"AYIE",    team:"Cintayie74",            gross:2181,net:1985,ded:-196,single:2,joint:0,payW:20, payP:0,  cup:0},
+  {pos:22,name:"DR AHMAD",team:"Arturo Mio",            gross:1948,net:1944,ded:-4,  single:4,joint:0,payW:40, payP:0,  cup:0},
+  {pos:23,name:"AZMIL",   team:"Holycrit FC",           gross:1934,net:1934,ded:0,   single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:24,name:"ISAAC",   team:"I'm not leaving",       gross:1969,net:1933,ded:-36, single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:25,name:"ROY",     team:"RoyXVI FC",             gross:1921,net:1905,ded:-16, single:0,joint:0,payW:0,  payP:0,  cup:0},
+  {pos:26,name:"BEN",     team:"the six",               gross:1900,net:1892,ded:-8,  single:1,joint:0,payW:10, payP:0,  cup:0},
+];
+const gwScores = {
+  "#18":                  [47,45,43,67,55,60,89,68,44,71,43,47,39,67,56,67,75,54,53,57,70,52,41,55,67,72,55,81,91,60,63,69,117,84,59,90,49,79],
+  "You Cunha be Serious": [55,33,47,62,59,64,72,66,40,82,60,55,54,74,72,73,79,29,42,53,55,57,45,87,65,75,52,78,53,73,45,55,128,65,69,76,48,56],
+  "Copa Donde":           [66,50,60,61,45,71,81,60,65,85,43,35,71,63,68,79,88,63,35,63,77,42,39,72,73,68,45,58,52,56,48,58,126,56,53,75,57,54],
+  "Ayaan FC":             [48,51,50,90,41,78,78,65,49,66,54,38,34,52,78,65,100,48,31,32,61,43,38,109,62,58,35,90,69,50,63,62,101,46,68,64,47,59],
+  "Carlyn Own Your PiPi": [46,37,39,53,24,64,89,84,47,67,36,62,76,70,56,90,79,42,48,58,54,47,53,73,69,79,57,69,64,60,63,48,115,59,56,105,46,47],
+  "Nomads":               [47,47,32,73,41,73,92,71,65,66,48,38,57,69,40,83,93,53,33,43,44,46,54,52,73,61,46,79,74,58,59,64,93,38,70,85,76,37],
+  "JjGunnerz":            [63,51,57,77,49,77,48,73,43,75,40,37,51,62,40,76,77,50,39,45,66,28,36,55,66,65,49,63,84,47,68,54,117,59,52,79,62,47],
+  "LegendsXV":            [72,50,56,84,54,61,74,78,31,80,39,52,31,64,55,66,83,52,47,54,57,35,27,84,58,58,29,77,63,55,33,62,117,45,50,77,57,34],
+  "Magic Mike Moment":    [79,31,68,64,66,54,62,67,35,81,64,34,43,80,62,101,68,51,36,49,32,52,60,55,58,46,40,48,66,51,69,38,84,47,86,80,65,54],
+  "MILOPAPI FC":          [51,37,48,70,31,80,92,74,48,70,33,37,37,50,59,72,96,43,39,31,38,57,49,65,83,71,40,54,95,43,55,40,90,42,69,80,70,67],
+  "Arteta Lego Hair":     [65,65,52,70,36,62,75,81,54,42,47,37,31,55,36,77,82,30,49,51,57,29,44,48,68,49,45,85,46,34,59,61,75,42,53,82,79,77],
+  "KidzNap United":       [51,56,41,76,50,62,64,68,38,83,38,41,36,69,55,63,73,37,36,33,54,37,30,62,75,59,62,68,60,53,69,54,62,28,85,81,50,40],
+  "Ctrl Alt De Gea":      [50,31,36,77,36,59,80,70,31,78,51,50,53,69,38,66,96,43,50,53,69,39,33,55,70,37,37,82,54,58,63,54,78,35,60,63,63,33],
+  "Dream Team":           [61,33,58,73,54,63,61,56,63,70,31,53,23,57,57,63,61,61,48,58,44,43,41,75,68,62,41,62,71,38,65,56,90,70,52,89,52,37],
+  "WeekendTask":          [81,38,52,39,56,42,64,46,67,44,37,29,39,91,70,66,85,55,51,58,54,19,38,42,65,78,61,40,89,28,59,75,98,46,75,69,60,76],
+  "Fantasy Dreamers":     [75,71,49,75,56,68,75,52,40,81,28,44,45,75,49,57,83,55,32,27,50,51,38,56,91,73,42,41,64,40,59,50,121,48,54,93,40,54],
+  "Soda Pop FC":          [66,67,53,63,53,73,50,67,70,72,35,43,34,85,53,71,78,44,36,33,59,28,47,66,57,51,70,64,71,44,51,53,66,44,46,43,73,64],
+  "RayZallianZe":         [48,78,45,63,41,32,73,64,39,66,32,22,32,55,51,86,92,41,30,46,50,43,29,61,65,69,42,86,69,42,23,62,79,39,64,96,75,38],
+  "Lai Do Lai Le (LDLL)": [37,69,54,51,36,21,41,53,40,80,55,40,37,86,53,79,100,50,34,30,48,38,38,72,75,33,46,69,39,42,60,44,110,46,62,91,58,70],
+  "Grayz FC":             [66,46,43,61,44,43,69,44,33,83,53,46,32,71,44,63,74,49,40,76,76,44,39,48,59,78,42,39,49,31,82,43,67,29,45,43,72,52],
+  "Cintayie74":           [60,47,38,75,60,50,60,49,55,88,29,40,30,96,54,77,87,31,30,47,72,40,50,58,77,57,34,78,46,59,64,72,79,46,58,76,70,42],
+  "Arturo Mio":           [45,37,72,78,50,30,46,43,68,67,47,53,46,41,79,56,42,42,24,21,42,67,82,56,51,70,42,38,73,39,57,59,59,49,35,51,37,54],
+  "Holycrit FC":          [46,46,26,66,26,74,78,66,44,76,30,52,34,83,38,57,77,37,39,45,54,40,47,39,69,45,42,44,57,53,32,37,52,46,55,80,65,37],
+  "I'm not leaving":      [53,40,60,56,46,75,64,50,31,71,49,49,38,65,72,77,74,43,32,44,66,36,32,45,68,47,48,49,55,48,42,39,48,26,68,60,73,30],
+  "RoyXVI FC":            [46,35,35,85,45,23,56,44,51,67,42,28,21,79,46,68,73,53,40,32,53,55,50,50,67,48,34,58,40,48,61,54,62,32,45,77,65,53],
+  "the six":              [51,40,70,43,37,47,63,57,43,52,39,23,27,35,56,40,86,51,58,39,53,51,48,40,88,67,42,33,42,47,54,36,114,27,46,54,59,42],
+};
+const topScores  = [81,78,72,90,66,80,92,84,70,88,64,62,76,96,79,101,100,63,58,76,77,67,82,109,91,79,70,90,95,73,82,75,128,84,86,105,79,79];
+const numWinners = [1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+const topMgrs    = ["ANDREW","RAYMOND","DR AHMAD","EMMELIN","MIKE","SID","SID / VALENCE","BERNARD","HERMAN","AYIE","MIKE","BERNARD","BERNARD","AYIE","DR AHMAD","MIKE","EMMELIN / YONG OOI","DONDE","BEN","SHAMS","DONDE","DR AHMAD","DR AHMAD","EMMELIN","RONNY","BERNARD","HERMAN","EMMELIN","SID","ARSHAD","SHAMS","ANDREW","ARSHAD","THINESH","MIKE","BERNARD","WENSEN","THINESH"];
+
+// ── render dashboard ──────────────────────────────────────────────────
+function fmt$(v){ return v===0 ? '—' : '$'+v; }
+const body = document.getElementById('dash-body');
+players.forEach(p => {
+  const total = p.payW + p.payP + p.cup;
+  const cls   = p.pos<=3 ? `row-${p.pos}` : (p.pos%2===0 ? 'row-alt' : '');
+  const dedStr= p.ded===0 ? '0' : `<span class="ded-neg">${p.ded}</span>`;
+  const medal = p.pos===1?'pos-1':p.pos===2?'pos-2':p.pos===3?'pos-3':'';
+  body.insertAdjacentHTML('beforeend',`<tr class="${cls}">
+    <td><b>${p.pos}</b></td>
+    <td class="name ${medal}">${p.name}</td>
+    <td class="team">${p.team}</td>
+    <td>${p.gross.toLocaleString()}</td>
+    <td><b>${p.net.toLocaleString()}</b></td>
+    <td>${dedStr}</td>
+    <td>${p.single||'—'}</td>
+    <td>${p.joint||'—'}</td>
+    <td class="money">${fmt$(p.payW)}</td>
+    <td class="money">${fmt$(p.payP)}</td>
+    <td class="money"><b>${fmt$(total)}</b></td>
+  </tr>`);
+});
+// avg row
+const avgGross = Math.round(players.reduce((s,p)=>s+p.gross,0)/players.length);
+const avgNet   = Math.round(players.reduce((s,p)=>s+p.net,0)/players.length);
+const avgDed   = Math.round(players.reduce((s,p)=>s+p.ded,0)/players.length);
+body.insertAdjacentHTML('beforeend',`<tr class="avg-row">
+  <td></td><td colspan="2">Average</td>
+  <td>${avgGross.toLocaleString()}</td>
+  <td>${avgNet.toLocaleString()}</td>
+  <td>${avgDed}</td>
+  <td></td><td></td><td></td><td></td><td></td>
+</tr>`);
+
+// ── render gameweeks ──────────────────────────────────────────────────
+const head = document.getElementById('gw-head');
+head.insertAdjacentHTML('beforeend','<th>S/N</th><th>Team</th>');
+for(let g=1;g<=38;g++) head.insertAdjacentHTML('beforeend',`<th>GW${g}</th>`);
+head.insertAdjacentHTML('beforeend','<th>Total</th>');
+
+function gwClass(s){
+  if(s>=75)  return 'gw-hi';
+  if(s>=60)  return 'gw-med';
+  if(s>=45)  return 'gw-norm';
+  if(s>=35)  return 'gw-lo';
+  return 'gw-vlo';
+}
+const gb = document.getElementById('gw-body');
+players.forEach(p => {
+  const scores = gwScores[p.team];
+  const cls  = p.pos<=3 ? `row-${p.pos}` : (p.pos%2===0 ? 'row-alt' : '');
+  let cells  = `<td>${p.pos}</td><td>${p.team}</td>`;
+  scores.forEach(s => { cells += `<td class="${gwClass(s)}">${s}</td>`; });
+  cells += `<td class="total-col">${p.gross.toLocaleString()}</td>`;
+  gb.insertAdjacentHTML('beforeend',`<tr class="${cls}">${cells}</tr>`);
+});
+// stat rows
+const statRows = [
+  {label:'Top Score',  vals:topScores,  cls:'stat-top'},
+  {label:'No. of Winners', vals:numWinners, cls:'stat-cnt'},
+  {label:'Top Manager',vals:topMgrs,    cls:'stat-mgr'},
+];
+statRows.forEach(r=>{
+  let cells=`<td colspan="2"><b>${r.label}</b></td>`;
+  r.vals.forEach(v=>{ cells+=`<td>${v}</td>`; });
+  cells+='<td></td>';
+  gb.insertAdjacentHTML('beforeend',`<tr class="${r.cls}">${cells}</tr>`);
+});
+
+// ── tab switch ────────────────────────────────────────────────────────
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>
